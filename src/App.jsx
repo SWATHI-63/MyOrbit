@@ -68,7 +68,7 @@ export default function App() {
   else if (active === 'insights') pageContent = <Insights />
   else pageContent = <CollectionPage collection={active} searchTerm={search} quickAdd={quickAddCollection === active} onQuickAddHandled={() => setQuickAddCollection('')} />
   if (!ready) return <div className="boot-screen"><span className="brand-mark"><i /><b /></span><span>Finding your orbit...</span></div>
-  if (configured && (!user || recovery)) return <Suspense fallback={<div className="boot-screen">Opening your account...</div>}><AuthPage recovery={recovery} /></Suspense>
+  if (configured && (!user || recovery)) return <Suspense fallback={<div className="boot-screen">Opening your account...</div>}><AuthPage /></Suspense>
   if (authOpen) return <Suspense fallback={<div className="boot-screen">Opening your account...</div>}><AuthPage onContinueLocal={() => setAuthOpen(false)} /></Suspense>
 
   return <div className="app-shell">
