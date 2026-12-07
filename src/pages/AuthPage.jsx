@@ -35,7 +35,7 @@ async function submitAuth({ mode, email, password, name, auth }) {
   }
 }
 
-export default function AuthPage({ recovery = false }) {
+export default function AuthPage({ recovery = false, onContinueLocal }) {
   const auth = useAuth()
   const [mode, setMode] = useState(recovery ? 'reset' : 'signin')
   const [name, setName] = useState('')
@@ -71,10 +71,12 @@ export default function AuthPage({ recovery = false }) {
         {mode === 'signup' && <label className="form-field"><span>Your name</span><input autoComplete="name" required value={name} onChange={(event) => setName(event.target.value)} placeholder="Name" /></label>}
         {mode !== 'reset' && <label className="form-field"><span>Email address</span><input autoComplete="email" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" /></label>}
         {mode !== 'forgot' && <label className="form-field"><span>Password</span><input autoComplete={mode === 'signup' || mode === 'reset' ? 'new-password' : 'current-password'} type="password" required minLength="8" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" /></label>}
-        {mode === 'signin' && <button className="text-button forgot-link" type="button" onClick={() => setMode('forgot')}>Forgot password?</button>}
+        {mode === 'signin' && auth.configured && <button className="text-button forgot-link" type="button" onClick={() => setMode('forgot')}>Forgot password?</button>}
         {error && <p className="form-error">{error}</p>}{message && <p className="form-success"><Check size={16} />{message}</p>}
-        <button type="submit" className="button-primary auth-submit" disabled={busy}>{busy ? 'Please wait...' : copy.action}<ArrowRight size={17} /></button>
+        {!auth.configured && <div className="auth-config-notice"><strong>Account sign-in isn’t configured.</strong><span>Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> to <code>.env.local</code> to enable account login and sync.</span></div>}
+        <button type="submit" className="button-primary auth-submit" disabled={busy || !auth.configured}>{busy ? 'Please wait...' : copy.action}<ArrowRight size={17} /></button>
       </form>
+      {onContinueLocal && <button className="button-secondary local-return" onClick={onContinueLocal}>Continue with this device</button>}
       {mode === 'signin' || mode === 'signup' ? <p className="auth-switch">{mode === 'signup' ? 'Already have an account?' : 'New to MyOrbit?'} <button className="text-button" onClick={() => { setError(''); setMessage(''); setMode(mode === 'signup' ? 'signin' : 'signup') }}>{mode === 'signup' ? 'Sign in' : 'Create an account'}</button></p> : <button className="text-button back-signin" onClick={() => { setError(''); setMessage(''); setMode('signin') }}>Back to sign in</button>}
     </div></div>
   </main>

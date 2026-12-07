@@ -5,7 +5,7 @@ import { useData } from '../context/DataContext.jsx'
 import { badges } from '../data/achievements.js'
 import { dateKey, monthStartKey } from '../utils/dates.js'
 
-const currency = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 const formatShortDate = (date) => new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
 
 function getCurrentHabitStreak(habits, logs, today) {

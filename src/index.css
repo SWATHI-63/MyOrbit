@@ -86,7 +86,8 @@ button:disabled { opacity: .65; cursor: wait; }
 .profile-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; }
 .profile-copy strong { overflow: hidden; color: var(--text); font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .profile-copy span { overflow: hidden; color: var(--quiet); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-.signout-button { width: 28px; }
+.signout-button { width: auto; min-width: 28px; padding: 0 6px; }
+.signout-label { margin-left: 5px; font-size: 9px; font-weight: 600; }
 .mobile-close, .mobile-scrim, .menu-button { display: none; }
 
 .main-area { min-height: 100vh; margin-left: 248px; transition: margin-left .22s ease; }
@@ -345,6 +346,10 @@ button:disabled { opacity: .65; cursor: wait; }
 .text-button { padding: 0; border: 0; background: transparent; color: var(--blue); cursor: pointer; font-size: 10px; font-weight: 600; }
 .auth-submit { width: 100%; margin-top: 3px; }
 .auth-submit svg { margin-left: auto; }
+.auth-config-notice { display: flex; flex-direction: column; gap: 6px; padding: 11px 12px; border: 1px solid #d6e3f7; border-radius: 6px; background: #f3f7fd; color: #35506f; font-size: 9px; line-height: 1.55; }
+.auth-config-notice strong { color: #203b5e; font-size: 10px; }
+.auth-config-notice code { padding: 1px 3px; border-radius: 3px; background: #e8eef8; font-size: 8px; }
+.local-return { width: 100%; margin-top: 12px; }
 .auth-switch { margin-top: 22px; color: var(--muted); font-size: 10px; text-align: center; }
 .auth-switch .text-button { margin-left: 4px; }
 .back-signin { margin-top: 20px; }
@@ -361,7 +366,9 @@ button:disabled { opacity: .65; cursor: wait; }
 @media (max-width: 900px) {
   .sidebar { width: 76px; }
   .sidebar:not(.mobile-open) { width: 76px; }
-  .sidebar:not(.mobile-open) .brand-copy, .sidebar:not(.mobile-open) .nav-item span, .sidebar:not(.mobile-open) .nav-label, .sidebar:not(.mobile-open) .sync-status span:last-child, .sidebar:not(.mobile-open) .profile-copy, .sidebar:not(.mobile-open) .signout-button, .sidebar:not(.mobile-open) .collapse-button { display: none; }
+  .sidebar:not(.mobile-open) .brand-copy, .sidebar:not(.mobile-open) .nav-item span, .sidebar:not(.mobile-open) .nav-label, .sidebar:not(.mobile-open) .sync-status span:last-child, .sidebar:not(.mobile-open) .profile-copy, .sidebar:not(.mobile-open) .collapse-button { display: none; }
+  .sidebar:not(.mobile-open) .signout-button { width: 34px; padding: 0; }
+  .sidebar:not(.mobile-open) .signout-label { display: none; }
   .sidebar:not(.mobile-open) .brand-row, .sidebar:not(.mobile-open) .nav-item, .sidebar:not(.mobile-open) .profile-row { justify-content: center; padding-right: 0; padding-left: 0; }
   .sidebar:not(.mobile-open) .main-area { margin-left: 76px; }
   .sidebar.collapsed { width: 76px; }

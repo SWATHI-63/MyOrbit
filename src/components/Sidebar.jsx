@@ -1,11 +1,11 @@
-import { ChevronLeft, LogOut, X } from 'lucide-react'
+import { ChevronLeft, LogIn, LogOut, X } from 'lucide-react'
 import { sections } from '../data/sections.js'
 
 function BrandMark() {
   return <span className="brand-mark" aria-hidden="true"><i /><b /></span>
 }
 
-export default function Sidebar({ active, onNavigate, open, onClose, onCollapse, collapsed, user, onSignOut, cloudMode }) {
+export default function Sidebar({ active, onNavigate, open, onClose, onCollapse, collapsed, user, onSignIn, onSignOut, cloudMode }) {
   const groups = [...new Set(sections.map((section) => section.group))]
   return <>
     <button className={`mobile-scrim ${open ? 'visible' : ''}`} onClick={onClose} aria-label="Close navigation" />
@@ -31,7 +31,9 @@ export default function Sidebar({ active, onNavigate, open, onClose, onCollapse,
         <div className="profile-row">
           <div className="avatar">{(user?.user_metadata?.full_name || user?.email || 'M').slice(0, 1).toUpperCase()}</div>
           {!collapsed && <div className="profile-copy"><strong>{user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'My account'}</strong><span>{cloudMode ? user?.email : 'Personal workspace'}</span></div>}
-          {cloudMode && <button className="icon-button signout-button" onClick={onSignOut} title="Sign out" aria-label="Sign out"><LogOut size={17} /></button>}
+          {cloudMode
+            ? <button className="icon-button signout-button" onClick={onSignOut} title="Log out" aria-label="Log out"><LogOut size={16} /><span className="signout-label">Log out</span></button>
+            : <button className="icon-button signout-button" onClick={onSignIn} title="Log in" aria-label="Log in"><LogIn size={16} /><span className="signout-label">Log in</span></button>}
         </div>
       </div>
     </aside>

@@ -5,7 +5,7 @@ import { useData } from '../context/DataContext.jsx'
 import { dateKey, monthStartKey } from '../utils/dates.js'
 
 const colors = ['#3478F6', '#53b5a3', '#f0a35a', '#a8a2eb', '#e47b8c', '#9cabb8']
-const money = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 })
 
 export default function Insights() {
   const { records } = useData()

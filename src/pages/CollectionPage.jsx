@@ -7,6 +7,7 @@ import { dateKey } from '../utils/dates.js'
 
 const today = dateKey
 const formatDate = (value) => value ? new Date(`${value.slice(0, 10)}T12:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : ''
+const formatMoney = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 })
 const filterOptions = { tasks: ['all', 'pending', 'completed'], transactions: ['all', 'expense', 'income'], goals: ['all', 'active', 'completed'] }
 
 function matchesFilter(collection, item, filter) {
@@ -24,7 +25,7 @@ function ItemMeta({ collection, item }) {
     {item.targetDate && <span className="meta-text"><CalendarDays size={13} />Target {formatDate(item.targetDate)}</span>}
     {item.frequency && <span className="meta-text"><Clock3 size={13} />{item.frequency}</span>}
     {collection === 'tasks' && item.priority && <span className={`priority-tag ${item.priority}`}>{item.priority}</span>}
-    {collection === 'transactions' && <span className={`transaction-amount ${item.type}`}>{item.type === 'income' ? '+' : '-'}${Number(item.amount || 0).toFixed(2)}</span>}
+    {collection === 'transactions' && <span className={`transaction-amount ${item.type}`}>{item.type === 'income' ? '+' : '-'}{formatMoney.format(Number(item.amount || 0))}</span>}
     {collection === 'transactions' && item.transactionDate && <span className="meta-text"><CalendarDays size={13} />{formatDate(item.transactionDate)}</span>}
   </div>
 }

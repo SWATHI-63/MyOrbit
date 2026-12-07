@@ -35,6 +35,7 @@ export default function App() {
   const [quickAddCollection, setQuickAddCollection] = useState('')
   const [notice, setNotice] = useState('')
   const [profileOpen, setProfileOpen] = useState(false)
+  const [authOpen, setAuthOpen] = useState(false)
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
@@ -53,6 +54,14 @@ export default function App() {
     setActive(collection)
     setQuickAddCollection(collection)
   }
+  const handleSignOut = async () => {
+    try {
+      const { error: signOutError } = await signOut()
+      if (signOutError) setNotice(signOutError.message || 'Could not log out. Please try again.')
+    } catch (error_) {
+      setNotice(error_.message || 'Could not log out. Please try again.')
+    }
+  }
   const title = sections.find((section) => section.id === active)?.label || 'Overview'
   let pageContent
   if (active === 'overview') pageContent = <Dashboard onNavigate={setActive} onQuickAdd={quickAdd} user={user} />
@@ -60,9 +69,10 @@ export default function App() {
   else pageContent = <CollectionPage collection={active} searchTerm={search} quickAdd={quickAddCollection === active} onQuickAddHandled={() => setQuickAddCollection('')} />
   if (!ready) return <div className="boot-screen"><span className="brand-mark"><i /><b /></span><span>Finding your orbit...</span></div>
   if (configured && (!user || recovery)) return <Suspense fallback={<div className="boot-screen">Opening your account...</div>}><AuthPage recovery={recovery} /></Suspense>
+  if (authOpen) return <Suspense fallback={<div className="boot-screen">Opening your account...</div>}><AuthPage onContinueLocal={() => setAuthOpen(false)} /></Suspense>
 
   return <div className="app-shell">
-    <Sidebar active={active} onNavigate={setActive} open={mobileOpen} onClose={() => setMobileOpen(false)} onCollapse={() => setCollapsed(!collapsed)} collapsed={collapsed} user={user} onSignOut={signOut} cloudMode={Boolean(supabase)} />
+    <Sidebar active={active} onNavigate={setActive} open={mobileOpen} onClose={() => setMobileOpen(false)} onCollapse={() => setCollapsed(!collapsed)} collapsed={collapsed} user={user} onSignIn={() => setAuthOpen(true)} onSignOut={handleSignOut} cloudMode={Boolean(supabase)} />
     <main className="main-area">
       <header className="topbar"><button className="icon-button menu-button" aria-label="Open navigation" onClick={() => setMobileOpen(true)}><Menu size={20} /></button><div className="breadcrumb"><span>MyOrbit</span><i>/</i><strong>{title}</strong></div><div className="topbar-actions"><label className="global-search"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search your orbit" aria-label="Search your orbit" /></label><button className="icon-button notification-button" aria-label="Refresh data" title="Refresh data" onClick={refresh}><RefreshCw size={17} /></button><button className="icon-button theme-toggle" onClick={() => setDark(!dark)} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Light mode' : 'Dark mode'}>{dark ? <Sun size={18} /> : <Moon size={18} />}</button><button className="topbar-user" onClick={() => setProfileOpen(true)} aria-label="Edit profile"><span className="avatar">{(user?.user_metadata?.full_name || user?.email || 'M').slice(0, 1).toUpperCase()}</span><ChevronDown size={14} /></button></div></header>
       {notice && <output className="notice-banner"><span>{notice}</span><button onClick={() => setNotice('')}>Dismiss</button></output>}
