@@ -29,9 +29,14 @@ The migration creates normalized tables, indexes, update timestamps, a profile-o
 - Data-derived overview and insights; weekly activity, category spending, upcoming tasks, and learning progress update from saved records.
 - Search, task/transaction/goal filters, task completion, habit check-ins, goal progress, note pinning, and light/dark themes.
 - Responsive navigation and layouts for desktop, tablet, and mobile.
+- Installable PWA with standalone display, maskable icons, offline app-shell caching, and service-worker updates.
 
 The migration includes supporting tables for milestones, learning topics, courses, budgets, savings goals, and reminders, ready for follow-on module work. AI is not connected and no generated AI output is presented as a feature.
 
 ## Deployment
 
 Deploy as a Vite application on Vercel with `npm run build` as the build command and `dist` as the output directory. Add the two Supabase environment variables to Vercel and allow the deployed origin in Supabase Auth URL settings.
+
+Vercel provides HTTPS for production and preview domains; service workers and PWA installation require a secure context. The app manifest is served at `/manifest.webmanifest`, and the service worker at `/sw.js`. Regenerate the icon set with `npm run pwa:icons` when updating the orbit mark.
+
+To verify a production build locally, run `npm run build`, start `npm run preview`, then run `npm run pwa:check:chrome`. Set `PWA_URL` to test another deployed origin and `CHROME_PATH` if Chrome is installed outside its default Windows location.
