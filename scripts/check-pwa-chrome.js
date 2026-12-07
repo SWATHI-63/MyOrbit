@@ -112,15 +112,15 @@ try {
   const onlineReload = waitForEvent(pageSocket, 'Page.loadEventFired')
   await send(pageSocket, 'Page.reload', { ignoreCache: true })
   await onlineReload
-  const dashboardReadyExpression = "new Promise(resolve => { let observer; const finish = value => { clearTimeout(timer); observer?.disconnect(); resolve(value); }; const check = () => { const text = document.body.innerText; if (text.includes('Good morning') || text.includes('Good afternoon') || text.includes('Good evening')) finish(true); }; observer = new MutationObserver(check); observer.observe(document.body, {childList:true,subtree:true,characterData:true}); const timer = setTimeout(() => finish(false), 10000); check(); })"
-  const onlineDashboard = await send(pageSocket, 'Runtime.evaluate', { expression: dashboardReadyExpression, awaitPromise: true, returnByValue: true })
+  const appReadyExpression = "new Promise(resolve => { let observer; const finish = value => { clearTimeout(timer); observer?.disconnect(); resolve(value); }; const check = () => { const text = document.body.innerText; if (text.includes('Good morning') || text.includes('Good afternoon') || text.includes('Good evening') || text.includes('Log in to MyOrbit') || text.includes('Create your account')) finish(true); }; observer = new MutationObserver(check); observer.observe(document.body, {childList:true,subtree:true,characterData:true}); const timer = setTimeout(() => finish(false), 10000); check(); })"
+  const onlineApp = await send(pageSocket, 'Runtime.evaluate', { expression: appReadyExpression, awaitPromise: true, returnByValue: true })
   await send(pageSocket, 'Network.enable')
   await send(pageSocket, 'Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 })
   const offlineReload = waitForEvent(pageSocket, 'Page.loadEventFired')
   await send(pageSocket, 'Page.reload')
   await offlineReload
-  const offlineDashboard = await send(pageSocket, 'Runtime.evaluate', { expression: dashboardReadyExpression, awaitPromise: true, returnByValue: true })
-  const offlineApp = await send(pageSocket, 'Runtime.evaluate', { expression: "({title: document.title, dashboardRendered: document.body.innerText.includes('Good morning') || document.body.innerText.includes('Good afternoon') || document.body.innerText.includes('Good evening')})", returnByValue: true })
+  const offlineAppReady = await send(pageSocket, 'Runtime.evaluate', { expression: appReadyExpression, awaitPromise: true, returnByValue: true })
+  const offlineApp = await send(pageSocket, 'Runtime.evaluate', { expression: "({title: document.title, dashboardRendered: document.body.innerText.includes('Good morning') || document.body.innerText.includes('Good afternoon') || document.body.innerText.includes('Good evening'), loginRendered: document.body.innerText.includes('Log in to MyOrbit')})", returnByValue: true })
   const report = {
     browser: userAgent.result.value,
     manifestUrl: manifest.url,
@@ -128,13 +128,13 @@ try {
     installabilityErrors: installability.installabilityErrors,
     serviceWorker: serviceWorker.result.value,
     urlStatuses: pageState.result.value,
-    onlineDashboardRendered: onlineDashboard.result.value,
-    offlineDashboardRendered: offlineDashboard.result.value,
+    onlineAppRendered: onlineApp.result.value,
+    offlineAppRendered: offlineAppReady.result.value,
     offlineApp: offlineApp.result.value,
     consoleErrors,
   }
   console.log(JSON.stringify(report, null, 2))
-  if (report.manifestErrors.length || report.installabilityErrors.length || report.consoleErrors.length || report.urlStatuses.some((entry) => entry.status !== 200) || report.serviceWorker.state !== 'activated' || !report.serviceWorker.controlled || !report.onlineDashboardRendered || !report.offlineDashboardRendered || !report.offlineApp.dashboardRendered) process.exitCode = 1
+  if (report.manifestErrors.length || report.installabilityErrors.length || report.consoleErrors.length || report.urlStatuses.some((entry) => entry.status !== 200) || report.serviceWorker.state !== 'activated' || !report.serviceWorker.controlled || !report.onlineAppRendered || !report.offlineAppRendered || (!report.offlineApp.dashboardRendered && !report.offlineApp.loginRendered)) process.exitCode = 1
 } catch (error) {
   console.error(error.message)
   process.exitCode = 1

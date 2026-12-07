@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'myorbit-shell-'
-const CACHE_NAME = `${CACHE_PREFIX}v1`
+const CACHE_NAME = `${CACHE_PREFIX}v2`
 const APP_SHELL = [
   '/',
   '/manifest.webmanifest',
@@ -39,11 +39,13 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (['script', 'style', 'image', 'font'].includes(request.destination)) {
-    event.respondWith(
-      caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-        if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()))
-        return response
-      })),
-    )
+    event.respondWith((async () => {
+      const cached = await caches.match(request)
+      if (cached) return cached
+
+      const response = await fetch(request)
+      if (response.ok) await (await caches.open(CACHE_NAME)).put(request, response.clone())
+      return response
+    })())
   }
 })
