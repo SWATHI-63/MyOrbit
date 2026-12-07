@@ -69,3 +69,22 @@ export async function deleteRecord(collection, id) {
   const { error } = await supabase.from(collection).delete().eq('id', id)
   if (error) throw error
 }
+
+export async function grantAchievement(code) {
+  if (!supabase) {
+    const records = readLocal('achievements')
+    if (records.some((record) => record.code === code)) return null
+    const created = { id: crypto.randomUUID(), code, earnedAt: new Date().toISOString(), createdAt: new Date().toISOString() }
+    writeLocal('achievements', [created, ...records])
+    return created
+  }
+
+  const { data: { user }, error: userError } = await supabase.auth.getUser()
+  if (userError) throw userError
+  const { data, error } = await supabase.from('achievements')
+    .upsert(toDatabase({ userId: user.id, code, earnedAt: new Date().toISOString() }), { onConflict: 'user_id,code', ignoreDuplicates: true })
+    .select()
+    .maybeSingle()
+  if (error) throw error
+  return data ? fromDatabase(data) : null
+}

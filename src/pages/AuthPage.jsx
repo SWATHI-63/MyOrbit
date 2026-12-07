@@ -3,8 +3,8 @@ import { ArrowRight, Check, Compass } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 
 const modeCopy = {
-  signin: { title: 'Welcome back', subtitle: 'Pick up right where you left off.', action: 'Sign in' },
-  signup: { title: 'Create your account', subtitle: 'Start building a life that feels more intentional.', action: 'Create account' },
+  signin: { title: 'Log in to MyOrbit', subtitle: 'Your saved progress is tied to your account and follows you across devices.', action: 'Log in' },
+  signup: { title: 'Create your account', subtitle: 'Create an account to keep your progress private and in sync.', action: 'Create account' },
   forgot: { title: 'Reset your password', subtitle: 'We’ll send you a link to reset your password.', action: 'Send reset link' },
   reset: { title: 'Choose a new password', subtitle: 'Pick a new password for your account.', action: 'Update password' },
 }

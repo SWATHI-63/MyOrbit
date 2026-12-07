@@ -131,6 +131,17 @@ button:disabled { opacity: .65; cursor: wait; }
 :root[data-theme='dark'] .stat-card strong { color: var(--text); }
 .stat-card strong small { padding-left: 4px; color: var(--quiet); font-size: 10px; font-weight: 500; }
 .stat-foot { grid-column: 1 / -1; align-self: end; padding-top: 13px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 9px; }
+.badge-panel { margin-bottom: 15px; padding: 16px 18px; }
+.badge-count { color: var(--muted); font-size: 9px; }
+.badge-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 13px; }
+.badge-card { display: flex; min-width: 0; min-height: 60px; align-items: center; gap: 9px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-soft); }
+.badge-card.earned { border-color: #dce8fc; background: #f5f8ff; }
+.badge-icon { display: flex; width: 31px; height: 31px; flex: 0 0 31px; align-items: center; justify-content: center; border-radius: 8px; background: #e8f0ff; color: #245eb3; }
+.badge-card.locked .badge-icon { background: var(--surface); color: var(--quiet); }
+.badge-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; }
+.badge-copy strong { overflow: hidden; color: var(--text); font-size: 9px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.badge-copy small { overflow: hidden; color: var(--muted); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.badge-progress { color: var(--quiet); font-size: 8px; white-space: nowrap; }
 .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); gap: 14px; }
 .panel { min-width: 0; padding: 18px 19px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -385,6 +396,7 @@ button:disabled { opacity: .65; cursor: wait; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .stat-card { min-height: 134px; padding: 12px; }
   .dashboard-grid, .insight-grid { grid-template-columns: 1fr; gap: 10px; }
+  .badge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .panel { padding: 15px; }
   .chart-wrap { height: 165px; }
   .schedule-list { min-height: 142px; }

@@ -17,7 +17,7 @@ Without Supabase credentials the app opens in a local workspace and stores recor
 
 1. Create a Supabase project and copy `.env.example` to `.env.local`.
 2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to your project URL and publishable/anon key.
-3. Apply `supabase/migrations/202612070001_initial_schema.sql` using the Supabase SQL editor or Supabase CLI.
+3. Apply every SQL migration in `supabase/migrations/` in filename order using the Supabase SQL editor or Supabase CLI.
 4. Restart Vite, then register an account. Configure email confirmation, password recovery, and allowed redirect URLs in Supabase Auth for local and deployed origins.
 
 The migration creates normalized tables, indexes, update timestamps, a profile-on-signup trigger, and owner-only RLS policies. The client uses the public anon key; never put a service-role key in the frontend. RLS is the security boundary for user records.
@@ -27,6 +27,7 @@ The migration creates normalized tables, indexes, update timestamps, a profile-o
 - Account registration, sign-in, sign-out, password recovery, and reset when Supabase is configured.
 - Persistent CRUD for tasks, goals, habits and daily check-ins, learning paths, transactions, and notes.
 - Data-derived overview and insights; weekly activity, category spending, upcoming tasks, and learning progress update from saved records.
+- Activity-based badges are unlocked from real user records and saved to the signed-in account.
 - Search, task/transaction/goal filters, task completion, habit check-ins, goal progress, note pinning, and light/dark themes.
 - Responsive navigation and layouts for desktop, tablet, and mobile.
 - Installable PWA with standalone display, maskable icons, offline app-shell caching, and service-worker updates.

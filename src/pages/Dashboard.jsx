@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { ArrowDownRight, ArrowRight, ArrowUpRight, BookOpen, CalendarDays, Check, CheckCircle2, CircleDollarSign, Clock3, Flame, Plus, Target } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useData } from '../context/DataContext.jsx'
+import { badges } from '../data/achievements.js'
 import { dateKey, monthStartKey } from '../utils/dates.js'
 
 const currency = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
@@ -58,6 +59,7 @@ export default function Dashboard({ onNavigate, onQuickAdd, user }) {
   const dueToday = pending.filter((task) => task.dueDate === today)
   const categorySpending = Object.entries(monthTransactions.filter((item) => item.type !== 'income').reduce((acc, item) => ({ ...acc, [item.category || 'Other']: (acc[item.category || 'Other'] || 0) + Number(item.amount || 0) }), {})).map(([name, value]) => ({ name, value }))
   const firstName = user?.user_metadata?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'there'
+  const earnedBadges = new Set((records.achievements || []).map((achievement) => achievement.code))
 
   return <section className="page-content dashboard-page">
     <header className="page-heading dashboard-heading"><div><span className="eyebrow">{formatShortDate(today).toUpperCase()}</span><h1>Good {greeting}, {firstName}</h1><p>A little progress, every day. Here’s your orbit at a glance.</p></div><button className="button-primary" onClick={() => onQuickAdd('tasks')}><Plus size={17} />Plan your day</button></header>
@@ -68,6 +70,19 @@ export default function Dashboard({ onNavigate, onQuickAdd, user }) {
       <button className="stat-card" onClick={() => onNavigate('habits')}><span className="stat-icon green"><Flame size={18} /></span><span className="stat-caption">Current habit streak</span><strong>{currentStreak}<small>{currentStreak === 1 ? ' day' : ' days'}</small></strong><span className="stat-foot">{habitLogs.length} check-ins this week across {habits.length} habits</span></button>
       <button className="stat-card" onClick={() => onNavigate('learning_paths')}><span className="stat-icon lilac"><BookOpen size={18} /></span><span className="stat-caption">Learning progress</span><strong>{averageLearning}<small>% average</small></strong><span className="stat-foot">Across {paths.length} learning paths</span></button>
     </div>
+    <section className="panel badge-panel">
+      <div className="panel-heading"><div><span className="eyebrow">MILESTONES</span><h2>Your badges</h2></div><span className="badge-count">{earnedBadges.size} / {badges.length} earned</span></div>
+      <div className="badge-grid">{badges.map((badge) => {
+        const Icon = badge.icon
+        const progress = Math.min(badge.progress(records), badge.target)
+        const earned = earnedBadges.has(badge.code) || progress >= badge.target
+        return <article className={`badge-card ${earned ? 'earned' : 'locked'}`} key={badge.code}>
+          <span className="badge-icon"><Icon size={17} /></span>
+          <span className="badge-copy"><strong>{badge.title}</strong><small>{earned ? 'Earned' : badge.detail}</small></span>
+          {!earned && <span className="badge-progress">{progress}/{badge.target}</span>}
+        </article>
+      })}</div>
+    </section>
     <div className="dashboard-grid">
       <section className="panel productivity-panel"><div className="panel-heading"><div><span className="eyebrow">YOUR RHYTHM</span><h2>Weekly productivity</h2></div><button className="subtle-link" onClick={() => onNavigate('insights')}>View insights <ArrowRight size={14} /></button></div><div className="chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={weekData} barGap={5}><CartesianGrid vertical={false} stroke="#eef1f6" /><XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: '#8a94a5', fontSize: 11 }} dy={8} /><YAxis allowDecimals={false} axisLine={false} tickLine={false} width={25} tick={{ fill: '#a0a8b6', fontSize: 10 }} /><Tooltip cursor={{ fill: '#f5f7fb' }} contentStyle={{ border: '1px solid #e8ecf3', borderRadius: 9, boxShadow: '0 8px 24px #17254412' }} /><Bar dataKey="completed" name="Completed" fill="#3478F6" radius={[4, 4, 0, 0]} maxBarSize={20} /><Bar dataKey="planned" name="Due" fill="#dbe7ff" radius={[4, 4, 0, 0]} maxBarSize={20} /></BarChart></ResponsiveContainer></div><div className="chart-legend"><span><i className="legend-blue" />Completed</span><span><i className="legend-pale" />Due</span></div></section>
       <section className="panel schedule-panel"><div className="panel-heading"><div><span className="eyebrow">ON THE HORIZON</span><h2>Coming up</h2></div><button className="subtle-link" onClick={() => onNavigate('tasks')}>All tasks <ArrowRight size={14} /></button></div><div className="schedule-list">{upcoming.length ? upcoming.map((task) => <div className="schedule-item" key={task.id}><span className={`schedule-pin ${task.priority || 'medium'}`} /><div className="schedule-copy"><strong>{task.title}</strong><span>{task.category || 'Personal'}{task.dueTime ? ` · ${task.dueTime}` : ''}</span></div><time>{task.dueDate === today ? 'Today' : formatShortDate(task.dueDate)}</time></div>) : <div className="mini-empty"><CalendarDays size={21} /><span>No upcoming deadlines. Your calendar has some breathing room.</span></div>}</div><div className="today-strip"><span><Clock3 size={15} />Today’s list</span><strong>{dueToday.length} {dueToday.length === 1 ? 'task' : 'tasks'}</strong></div></section>
